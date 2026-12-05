@@ -23,7 +23,7 @@ before a model request.
 
 ## Run
 
-For native setup, install dependencies and run the test script with Bun. The
+For native setup, use Bun 1.4.2 to install dependencies and run tests or audit them. The
 server runs on Node.js 22 or newer and requires Codex CLI on PATH. Set
 `CODEX_MCP_BINARY`
 to an absolute executable path if needed. For API billing, set
@@ -38,8 +38,9 @@ CODEX_HOME="$HOME/.local/state/codex-mcp/auth" \
 ```
 
 ```sh
-bun install
+bun install --frozen-lockfile
 bun run test
+bun audit --prod
 node src/main.mjs --transport stdio
 ```
 
