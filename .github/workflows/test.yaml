@@ -23,12 +23,15 @@ jobs:
         if: ${{ (needs['ci-change-scope'].result != 'success' || needs['ci-change-scope'].outputs.docs_only != 'true') }}
         with:
           node-version: 24.22.1
-          cache: npm
-      - run: npm ci
+      - uses: oven-sh/setup-bun@v2
         if: ${{ (needs['ci-change-scope'].result != 'success' || needs['ci-change-scope'].outputs.docs_only != 'true') }}
-      - run: npm test
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
         if: ${{ (needs['ci-change-scope'].result != 'success' || needs['ci-change-scope'].outputs.docs_only != 'true') }}
-      - run: npm audit --omit=dev
+      - run: bun run test
+        if: ${{ (needs['ci-change-scope'].result != 'success' || needs['ci-change-scope'].outputs.docs_only != 'true') }}
+      - run: bun audit --prod
         if: ${{ (needs['ci-change-scope'].result != 'success' || needs['ci-change-scope'].outputs.docs_only != 'true') }}
       - name: Docs-only exemption
         if: ${{ needs['ci-change-scope'].result == 'success' && needs['ci-change-scope'].outputs.docs_only == 'true' }}
@@ -67,6 +70,7 @@ jobs:
           # Health, MCP initialize and tools/list only; no provider or model calls, no published ports.
           cid=$(docker run -d "$IMAGE")
           trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+          docker exec "$cid" sh -ec 'codex --version; ! command -v npm; ! command -v npx'
           actual=$(docker exec "$cid" node -p process.versions.node)
           test "$actual" = "$EXPECTED_NODE" || { echo "Node $actual in image, expected $EXPECTED_NODE" >&2; exit 1; }
           docker exec -i -w /opt/codex-mcp "$cid" node --input-type=module - < scripts/smoke.mjs

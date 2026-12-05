@@ -8,10 +8,8 @@ import {loadConfig} from '../src/config.mjs';
 
 const json=async name=>JSON.parse(await readFile(new URL(`../${name}`,import.meta.url),'utf8'));
 
-test('package, lockfile root and MCP server report one release version',async t=>{
- const pkg=await json('package.json');const lock=await json('package-lock.json');
- assert.equal(lock.version,pkg.version);
- assert.equal(lock.packages[''].version,pkg.version);
+test('package and MCP server report one release version',async t=>{
+ const pkg=await json('package.json');
  const config=loadConfig({...process.env,CLAUDE_MCP_MODELS:'sonnet',ANTHROPIC_BASE_URL:'',PORT:'0'});
  const app=await startHttp(config);t.after(()=>app.close());
  const client=new Client({name:'version-test',version:'1'});
